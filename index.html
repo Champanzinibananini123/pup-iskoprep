@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PUP ISKOPrep | Online Academic Preparation Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pup: {
+                            maroon: '#631518',
+                            dark: '#4a0e11',
+                            gold: '#C5994A',
+                            lightgold: '#eaddc1',
+                            cream: '#fdfbf6',
+                            card: '#fffdf9',
+                            border: '#ebdaba'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Merriweather', 'serif'],
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            background-color: #fdfbf6; 
+            background-image: 
+                linear-gradient(rgba(253, 251, 246, 0.94), rgba(253, 251, 246, 0.96)),
+                url('1000073329.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        .slide-up { animation: slideUp 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .portal-card { transition: all 0.3s ease; }
+        .portal-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px -5px rgba(99, 21, 24, 0.15); border-color: #C5994A; }
+
+        .program-card {
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        .program-card:hover {
+            border-color: #C5994A;
+            background-color: #fff;
+            transform: scale(1.02);
+        }
+
+        .action-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .action-card:hover {
+            transform: translateY(-8px);
+            border-color: #631518;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .official-logo {
+            object-fit: contain;
+            background-color: white;
+        }
+
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        #burger-menu {
+            transition: transform 0.3s ease-in-out, opacity 0.2s ease;
+        }
+        .menu-open #burger-menu {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        .animate-spin-slow {
+            animation: spin 3s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #ebdaba; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans text-gray-800">
+
+    <!-- Burger Menu Overlay -->
+    <div id="menu-overlay" class="fixed inset-0 bg-black/50 z-40 hidden backdrop-blur-sm" onclick="toggleMenu()"></div>
+    
+    <!-- Sidebar Menu -->
+    <div id="burger-menu" class="fixed top-0 right-0 h-full w-72 bg-white z-50 translate-x-full shadow-2xl flex flex-col border-l border-pup-border">
+        <div class="p-6 bg-pup-maroon text-white flex justify-between items-center">
+            <h3 class="font-bold font-serif uppercase tracking-widest text-sm">Settings</h3>
+            <button onclick="toggleMenu()" class="p-1 hover:bg-white/20 rounded-lg transition">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+        
+        <div class="p-4 flex-grow space-y-2 mt-4">
+            <button onclick="handleMenuAction('profile')" class="w-full flex items-center gap-4 px-4 py-4 hover:bg-pup-card rounded-xl transition text-left group">
+                <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center group-hover:bg-blue-100 transition">
+                    <i data-lucide="user-circle" class="text-blue-600 w-5 h-5"></i>
+                </div>
+                <div>
+                    <p class="font-bold text-gray-900">My Profile</p>
+                    <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Account Information</p>
+                </div>
+            </button>
+
+            <button onclick="handleMenuAction('history')" class="w-full flex items-center gap-4 px-4 py-4 hover:bg-pup-card rounded-xl transition text-left group">
+                <div class="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center group-hover:bg-amber-100 transition">
+                    <i data-lucide="history" class="text-amber-600 w-5 h-5"></i>
+                </div>
+                <div>
+                    <p class="font-bold text-gray-900">Activity History</p>
+                    <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Recent Tests & Progress</p>
+                </div>
+            </button>
+
+            <div class="pt-4 mt-4 border-t border-gray-100">
+                <button onclick="handleMenuAction('signout')" class="w-full flex items-center gap-4 px-4 py-4 hover:bg-red-50 rounded-xl transition text-left group">
+                    <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center group-hover:bg-red-200 transition">
+                        <i data-lucide="log-out" class="text-red-600 w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-red-600">Sign Out</p>
+                        <p class="text-[10px] text-red-400 font-bold uppercase tracking-wider">Terminate Session</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <div class="p-6 text-center">
+            <img src="1000071579.png" class="w-12 h-12 mx-auto mb-2 rounded-full border border-pup-border opacity-50">
+            <p class="text-[9px] text-gray-400 font-black uppercase tracking-[0.2em]">PUP ISKOPrep v1.0</p>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-container" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4 modal-backdrop">
+        <!-- Content injected by openModal() -->
+    </div>
+
+    <header class="w-full relative z-30">
+        <div class="h-3 w-full bg-pup-maroon shadow-md"></div>
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between bg-white/70 backdrop-blur-xl border-b border-pup-border/50 shadow-sm">
+            <div class="flex items-center gap-4 cursor-pointer" onclick="navigate('home')">
+                <div class="relative group">
+                    <img src="1000071579.png" alt="ISKOPrep Logo" class="official-logo w-16 h-16 md:w-20 md:h-20 rounded-full shadow-md border-2 border-pup-maroon transition-transform group-hover:scale-105">
+                </div>
+                
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold text-gray-900 font-serif leading-tight">PUP ISKOPrep</h1>
+                    <p class="text-pup-maroon text-xs md:text-sm font-semibold tracking-wide uppercase">Online Academic Preparation Hub</p>
+                </div>
+            </div>
+
+            <div id="header-actions" class="hidden">
+                <button onclick="toggleMenu()" class="p-3 bg-pup-card border-2 border-pup-border rounded-xl hover:border-pup-maroon transition active:scale-90 flex items-center justify-center">
+                    <i data-lucide="menu" class="w-6 h-6 text-pup-maroon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="app-root" class="flex-grow flex flex-col items-center justify-center p-4 sm:p-8 relative z-0 w-full">
+        <!-- Content injected by JS -->
+    </main>
+
+    <footer class="w-full bg-[#fdfaf3]/95 backdrop-blur-md border-t border-[#e2d0a8] mt-auto">
+        <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="flex flex-col text-sm font-semibold text-gray-700">
+                <h3 class="font-bold text-gray-900 mb-3 font-serif border-b border-pup-gold w-fit">Quick Links</h3>
+                <a href="#" class="hover:text-pup-maroon transition mb-1 flex items-center gap-2"><i data-lucide="info" class="w-3 h-3"></i> About the Portal</a>
+                <a href="#" class="hover:text-pup-maroon transition mb-1 flex items-center gap-2"><i data-lucide="mail" class="w-3 h-3"></i> Contact Us</a>
+                <a href="#" class="hover:text-pup-maroon transition flex items-center gap-2"><i data-lucide="help-circle" class="w-3 h-3"></i> Help Center</a>
+            </div>
+            
+            <div class="flex flex-col items-center gap-2">
+                <img src="1000071579.png" alt="ISKOPrep Logo" class="official-logo w-14 h-14 cursor-pointer rounded-full shadow-sm border border-pup-gold/30 hover:rotate-3 transition transform" onclick="navigate('home')">
+                <span class="text-[10px] font-bold text-pup-maroon tracking-widest uppercase">Iskolar Preparation</span>
+            </div>
+
+            <div class="text-right flex flex-col items-end">
+                <div class="flex items-center text-pup-maroon font-black text-xl tracking-tighter">
+                    PUP BATAAN <i data-lucide="zap" class="text-pup-gold w-5 h-5 ml-1" fill="currentColor"></i>
+                </div>
+                <div class="text-4xl font-black text-gray-900 font-serif leading-none mt-1">1975</div>
+                <p class="text-[10px] text-gray-500 font-bold mt-1 uppercase tracking-widest">Since Foundation</p>
+            </div>
+        </div>
+        <div class="h-1.5 w-full bg-pup-gold"></div>
+    </footer>
+
+    <script>
+        let state = {
+            view: 'home', 
+            role: null,
+            isSignUp: false,
+            loginError: null,
+            userName: 'Iskolar Dela Cruz',
+            userEmail: 'iskolar@pup.edu.ph',
+            idNumber: '2024-00001-BN-0',
+            password: 'admin123',
+            selectedProgram: null,
+            isMenuOpen: false,
+            loginHistory: [
+                { date: '2024-03-22', time: '10:15 AM', device: 'Chrome on Windows', location: 'Mariveles, PH' }
+            ]
+        };
+
+        const roles = {
+            student: { title: 'Student', idLabel: 'Student ID', icon: 'graduation-cap', desc: 'Access prep materials, practice tests, and study guides.', color: 'text-blue-700', bg: 'bg-blue-50' },
+            faculty: { title: 'Faculty', idLabel: 'Faculty ID', icon: 'presentation', desc: 'Manage courses, track student progress, and create content.', color: 'text-emerald-700', bg: 'bg-emerald-50' },
+            admin: { title: 'Admin', idLabel: 'Admin Username', icon: 'shield-check', desc: 'System administration, user management, and platform analytics.', color: 'text-amber-700', bg: 'bg-amber-50' }
+        };
+
+        const studentPrograms = [
+            { id: 'BEED', name: 'Bachelor of Elementary Education' },
+            { id: 'BSBA', name: 'BS Business Administration' },
+            { id: 'BSA', name: 'BS Accountancy' },
+            { id: 'BSIE', name: 'BS Industrial Engineering' },
+            { id: 'BSIT', name: 'BS Information Technology' },
+            { id: 'BSENTREP', name: 'BS Entrepreneurship' },
+            { id: 'DIT', name: 'Diploma in Information Technology' },
+            { id: 'DOMT', name: 'Diploma in Office Management' }
+        ];
+
+        function refreshIcons() {
+            lucide.createIcons();
+        }
+
+        function toggleMenu() {
+            state.isMenuOpen = !state.isMenuOpen;
+            const menu = document.getElementById('burger-menu');
+            const overlay = document.getElementById('menu-overlay');
+            
+            if (state.isMenuOpen) {
+                document.body.classList.add('menu-open');
+                overlay.classList.remove('hidden');
+            } else {
+                document.body.classList.remove('menu-open');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function openModal(content) {
+            const container = document.getElementById('modal-container');
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl slide-up">
+                    <div class="p-6 bg-pup-maroon text-white flex justify-between items-center">
+                        <h3 class="font-bold uppercase tracking-widest text-sm font-serif">System Notification</h3>
+                        <button onclick="closeModal()" class="hover:bg-white/20 p-1 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div id="modal-content-area" class="p-8">
+                        ${content}
+                    </div>
+                </div>
+            `;
+            container.classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function closeModal() {
+            document.getElementById('modal-container').classList.add('hidden');
+        }
+
+        function handleMenuAction(action) {
+            toggleMenu();
+            if (action === 'signout') {
+                navigate('home');
+                showToast("Signed out successfully.");
+            } else if (action === 'profile') {
+                navigate('profile');
+            } else if (action === 'history') {
+                showLoginHistory();
+            }
+        }
+
+        function navigate(view, roleKey = null) {
+            state.view = view;
+            state.isSignUp = false;
+            state.loginError = null;
+            state.selectedProgram = null;
+            if (roleKey) state.role = roles[roleKey];
+            
+            const burgerBtn = document.getElementById('header-actions');
+            if (view === 'dashboard' || view === 'profile') {
+                burgerBtn.classList.remove('hidden');
+            } else {
+                burgerBtn.classList.add('hidden');
+            }
+
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function getDeviceType() {
+            const ua = navigator.userAgent;
+            if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua)) return "Tablet";
+            if (/Mobile|Android|iP(hone|od)|IEMobile|BlackBerry|Kindle|Silk-Accelerated/i.test(ua)) return "Mobile";
+            return "Desktop";
+        }
+
+        function logRealtimeSession() {
+            const now = new Date();
+            const date = now.toLocaleDateString('en-PH', { year: 'numeric', month: '2-digit', day: '2-digit' });
+            const time = now.toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit', hour12: true });
+            
+            const newEntry = {
+                date: date,
+                time: time,
+                device: `${getDeviceType()} Browser`,
+                location: 'Mariveles, PH'
+            };
+            
+            state.loginHistory.unshift(newEntry);
+            if (state.loginHistory.length > 20) state.loginHistory.pop();
+        }
+
+        function handleAuth(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const password = formData.get('password');
+            const name = formData.get('fullName');
+            const idNum = formData.get('idNumber');
+            const btn = e.target.querySelector('button[type="submit"]');
+            
+            state.loginError = null;
+            btn.innerHTML = '<i data-lucide="loader-2" class="animate-spin mx-auto"></i>';
+            refreshIcons();
+            
+            setTimeout(() => {
+                if (state.isSignUp) {
+                    state.userName = name || "Iskolar";
+                    state.idNumber = idNum;
+                    state.userEmail = formData.get('email');
+                    state.password = password;
+                    state.isSignUp = false;
+                    logRealtimeSession();
+                    navigate('dashboard');
+                    showToast(`Welcome, ${state.userName}! Account created.`);
+                } else {
+                    if (password !== state.password) {
+                        state.loginError = "Wrong password. Please check your credentials.";
+                        render();
+                    } else {
+                        state.idNumber = idNum;
+                        logRealtimeSession();
+                        navigate('dashboard');
+                    }
+                }
+            }, 1000);
+        }
+
+        function toggleSignUp() {
+            state.isSignUp = !state.isSignUp;
+            state.loginError = null;
+            render();
+        }
+
+        function selectProgram(prog) {
+            state.selectedProgram = prog;
+            render();
+        }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = "fixed top-24 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-8 py-3 rounded-full shadow-2xl z-50 font-bold fade-in border border-white/10 text-center";
+            toast.innerText = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        function showEditProfile() {
+            openModal(`
+                <h4 class="text-xl font-black text-gray-900 font-serif mb-6">Edit Account Details</h4>
+                <form onsubmit="saveProfile(event)" class="space-y-4">
+                    <div>
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Full Name</label>
+                        <input name="newName" type="text" value="${state.userName}" class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition font-medium">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Webmail</label>
+                        <input name="newEmail" type="email" value="${state.userEmail}" class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition font-medium">
+                    </div>
+                    <div class="flex gap-4 pt-4">
+                        <button type="button" onclick="closeModal()" class="flex-1 py-3 font-bold text-gray-400 hover:text-gray-600">Cancel</button>
+                        <button type="submit" class="flex-1 py-3 bg-pup-maroon text-white font-bold rounded-xl shadow-lg">Save Changes</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function saveProfile(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            state.userName = formData.get('newName');
+            state.userEmail = formData.get('newEmail');
+            closeModal();
+            render();
+            showToast("Profile updated successfully.");
+        }
+
+        function showChangePassword() {
+            openModal(`
+                <h4 class="text-xl font-black text-gray-900 font-serif mb-2">Update Password</h4>
+                <p class="text-xs text-gray-500 mb-6">Secure your account with a strong passphrase.</p>
+                <div id="password-error" class="hidden mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-xs font-bold fade-in"></div>
+                <form onsubmit="savePassword(event)" class="space-y-4">
+                    <div>
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Current Password</label>
+                        <input name="currentPassword" type="password" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">New Password</label>
+                        <input name="newPassword" type="password" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Type Again New Password</label>
+                        <input name="confirmNewPassword" type="password" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition">
+                    </div>
+                    <div class="flex gap-4 pt-4">
+                        <button type="button" onclick="closeModal()" class="flex-1 py-3 font-bold text-gray-400">Cancel</button>
+                        <button type="submit" class="flex-1 py-3 bg-pup-gold text-white font-bold rounded-xl shadow-lg">Update Securely</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function savePassword(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const current = formData.get('currentPassword');
+            const newPass = formData.get('newPassword');
+            const confirmPass = formData.get('confirmNewPassword');
+            const errorDiv = document.getElementById('password-error');
+
+            if (current !== state.password) {
+                errorDiv.innerText = "Invalid please type again";
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            if (newPass !== confirmPass) {
+                errorDiv.innerText = "Not match please type again";
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            state.password = newPass;
+            closeModal();
+            showToast("Password changed successfully.");
+        }
+
+        function showDeleteDataConfirmation() {
+            openModal(`
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i data-lucide="alert-triangle" class="w-10 h-10 text-red-600"></i>
+                    </div>
+                    <h4 class="text-xl font-black text-gray-900 font-serif mb-2">Delete Data?</h4>
+                    <p class="text-sm text-gray-500 mb-8 leading-relaxed">Do you want to delete your account? This will erase all your progress and history.</p>
+                    <div class="flex gap-4">
+                        <button onclick="closeModal()" class="flex-1 py-3 bg-gray-100 text-gray-600 font-bold rounded-xl hover:bg-gray-200 transition">Cancel</button>
+                        <button onclick="deleteAccount()" class="flex-1 py-3 bg-red-600 text-white font-bold rounded-xl shadow-lg hover:bg-red-700 transition">Yes, Delete</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function deleteAccount() {
+            closeModal();
+            showToast("Account and data successfully deleted.");
+            navigate('home');
+        }
+
+        function showLoginHistory() {
+            const historyHtml = state.loginHistory.map((entry, index) => `
+                <div class="flex items-center gap-4 py-3 border-b border-gray-50 last:border-0 fade-in">
+                    <div class="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-gray-400 shrink-0">
+                        <i data-lucide="${entry.device.includes('Mobile') ? 'smartphone' : 'monitor'}" class="w-5 h-5"></i>
+                    </div>
+                    <div class="flex-grow">
+                        <p class="text-sm font-bold text-gray-800">${entry.device}</p>
+                        <p class="text-[10px] text-gray-400 font-medium">${entry.location} • ${entry.date} at ${entry.time}</p>
+                    </div>
+                    <div class="text-[9px] font-black ${index === 0 ? 'text-blue-500 bg-blue-50' : 'text-emerald-500 bg-emerald-50'} px-2 py-1 rounded uppercase tracking-tighter">
+                        ${index === 0 ? 'Current' : 'Verified'}
+                    </div>
+                </div>
+            `).join('');
+
+            openModal(`
+                <h4 class="text-xl font-black text-gray-900 font-serif mb-2">Login History</h4>
+                <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-6">Real-time session audit</p>
+                <div class="max-h-80 overflow-y-auto pr-2 custom-scrollbar">
+                    ${historyHtml}
+                </div>
+                <button onclick="closeModal()" class="w-full mt-6 py-3 bg-gray-100 text-gray-600 font-bold rounded-xl">Close History</button>
+            `);
+        }
+
+        function renderHome() {
+            return `
+                <div class="text-center slide-up max-w-5xl w-full mx-auto">
+                    <div class="mb-8">
+                        <h2 class="text-4xl md:text-6xl font-black text-gray-900 font-serif mb-2 tracking-tight">Welcome, Iskolar!</h2>
+                        <p class="text-xl md:text-2xl text-pup-maroon font-serif font-light italic">Preparation for the Future.</p>
+                    </div>
+
+                    <div class="bg-white/40 backdrop-blur-sm border border-pup-border/30 rounded-3xl p-8 mb-12 shadow-inner">
+                        <h3 class="text-xl font-bold font-serif text-gray-800 mb-8 uppercase tracking-widest">Select Your Portal</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div onclick="navigate('login', 'student')" class="portal-card cursor-pointer bg-pup-card border-2 border-pup-border rounded-2xl p-6 flex flex-col items-center text-center group">
+                                <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mb-5 border-2 border-blue-100 group-hover:bg-blue-100 transition">
+                                    <i data-lucide="graduation-cap" class="w-10 h-10 text-blue-700"></i>
+                                </div>
+                                <h4 class="text-lg font-bold text-gray-900 mb-2 font-serif">Student Login</h4>
+                                <p class="text-xs text-gray-600 mb-6 flex-grow leading-relaxed">Study guides, mock exams, and personalized prep path.</p>
+                                <button class="w-full bg-pup-maroon hover:bg-pup-dark text-white font-bold py-3 rounded-xl transition shadow-md text-sm">Access Student Hub</button>
+                            </div>
+                            <div onclick="navigate('login', 'faculty')" class="portal-card cursor-pointer bg-pup-card border-2 border-pup-border rounded-2xl p-6 flex flex-col items-center text-center group">
+                                <div class="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center mb-5 border-2 border-emerald-100 group-hover:bg-emerald-100 transition">
+                                    <i data-lucide="presentation" class="w-10 h-10 text-emerald-700"></i>
+                                </div>
+                                <h4 class="text-lg font-bold text-gray-900 mb-2 font-serif">Faculty Login</h4>
+                                <p class="text-xs text-gray-600 mb-6 flex-grow leading-relaxed">Create content, monitor student success, and manage modules.</p>
+                                <button class="w-full bg-pup-maroon hover:bg-pup-dark text-white font-bold py-3 rounded-xl transition shadow-md text-sm">Faculty Gateway</button>
+                            </div>
+                            <div onclick="navigate('login', 'admin')" class="portal-card cursor-pointer bg-pup-card border-2 border-pup-border rounded-2xl p-6 flex flex-col items-center text-center group">
+                                <div class="w-20 h-20 bg-amber-50 rounded-full flex items-center justify-center mb-5 border-2 border-amber-100 group-hover:bg-amber-100 transition">
+                                    <i data-lucide="shield-check" class="w-10 h-10 text-amber-700"></i>
+                                </div>
+                                <h4 class="text-lg font-bold text-gray-900 mb-2 font-serif">Admin Login</h4>
+                                <p class="text-xs text-gray-600 mb-6 flex-grow leading-relaxed">System settings, platform security, and audit logs.</p>
+                                <button class="w-full bg-pup-maroon hover:bg-pup-dark text-white font-bold py-3 rounded-xl transition shadow-md text-sm">Administrator Login</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLogin() {
+            const role = state.role;
+            const isSignUp = state.isSignUp;
+            const error = state.loginError;
+            
+            return `
+                <div class="w-full max-w-md slide-up mx-auto">
+                    <button onclick="navigate('home')" class="mb-6 flex items-center text-xs font-black text-pup-maroon hover:text-pup-dark transition bg-white/60 hover:bg-white backdrop-blur-md px-5 py-2.5 rounded-full border border-pup-border/50 shadow-sm group">
+                        <i data-lucide="arrow-left" class="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform"></i> RETURN TO MAIN PAGE
+                    </button>
+                    <h2 class="text-3xl font-black text-gray-900 font-serif mb-6 text-center">${isSignUp ? 'Student Sign Up' : role.title + ' Portal'}</h2>
+                    <div class="bg-white/90 backdrop-blur-2xl border-2 border-pup-border rounded-2xl shadow-2xl overflow-hidden mb-8 ${error ? 'shake border-red-200' : ''}">
+                        <div class="${error ? 'bg-red-600' : 'bg-pup-maroon'} p-4 text-center">
+                            <h3 class="font-bold text-white tracking-[0.2em] text-[10px] uppercase font-serif">${isSignUp ? 'Create your Iskolar Account' : 'Identity Verification Required'}</h3>
+                        </div>
+                        <div class="p-8">
+                            <div class="flex justify-center mb-8">
+                                <div class="w-20 h-20 ${role.bg} rounded-full border-2 border-pup-lightgold flex items-center justify-center shadow-inner ring-4 ring-white">
+                                    <i data-lucide="${role.icon}" class="w-10 h-10 ${role.color}"></i>
+                                </div>
+                            </div>
+                            <form onsubmit="handleAuth(event)" class="space-y-4">
+                                ${isSignUp ? `
+                                    <div>
+                                        <label class="block text-[10px] font-black text-gray-400 mb-1 ml-1 uppercase tracking-widest">Full Name</label>
+                                        <input name="fullName" type="text" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition font-medium text-gray-800 bg-gray-50/50" placeholder="Juan Dela Cruz">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-black text-gray-400 mb-1 ml-1 uppercase tracking-widest">PUP Webmail</label>
+                                        <input name="email" type="email" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition font-medium text-gray-800 bg-gray-50/50" placeholder="jdelacruz@webmail.pup.edu.ph">
+                                    </div>
+                                ` : ''}
+                                <div>
+                                    <label class="block text-[10px] font-black text-gray-400 mb-1 ml-1 uppercase tracking-widest">${role.idLabel}</label>
+                                    <div class="relative">
+                                        <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+                                        <input name="idNumber" type="text" required class="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition font-medium text-gray-800 bg-gray-50/50" placeholder="2024-XXXXX-MN-0">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-gray-400 mb-1 ml-1 uppercase tracking-widest">Security Password</label>
+                                    <div class="relative">
+                                        <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+                                        <input name="password" type="password" required class="w-full pl-11 pr-12 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition font-medium text-gray-800 bg-gray-50/50" placeholder="••••••••">
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full bg-pup-maroon hover:bg-pup-dark text-white font-bold py-4 rounded-xl shadow-lg transition-all active:scale-[0.98] mt-6 flex items-center justify-center gap-2">
+                                    ${isSignUp ? 'Create & Log In' : 'Authenticate Session'} <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                            </form>
+                            <div class="mt-8 text-center space-y-4 pt-6 border-t border-gray-100">
+                                ${role.title === 'Student' ? `
+                                    <div class="text-xs font-medium text-gray-500">
+                                        ${isSignUp ? 'Already registered?' : 'Don\'t have an account yet?'} 
+                                        <button onclick="toggleSignUp()" class="text-pup-maroon font-black hover:underline ml-1">
+                                            ${isSignUp ? 'Login Here' : 'Sign Up Now'}
+                                        </button>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProfile() {
+            return `
+                <div class="w-full max-w-4xl slide-up mx-auto mb-12">
+                    <button onclick="navigate('dashboard')" class="mb-6 flex items-center text-xs font-black text-pup-maroon hover:text-pup-dark transition bg-white/60 px-5 py-2.5 rounded-full border border-pup-border/50 shadow-sm group">
+                        <i data-lucide="arrow-left" class="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform"></i> BACK TO DASHBOARD
+                    </button>
+
+                    <div class="bg-white rounded-[2.5rem] shadow-2xl border border-pup-border overflow-hidden">
+                        <div class="bg-pup-maroon h-32 relative">
+                            <div class="absolute -bottom-12 left-8 md:left-12">
+                                <div class="w-24 h-24 md:w-32 md:h-32 bg-white rounded-3xl border-4 border-white shadow-xl overflow-hidden flex items-center justify-center">
+                                    <i data-lucide="user" class="w-16 h-16 text-pup-maroon"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-16 pb-12 px-8 md:px-12">
+                            <div class="flex flex-col md:flex-row justify-between items-start gap-4 mb-10">
+                                <div>
+                                    <h2 class="text-3xl font-black text-gray-900 font-serif">${state.userName}</h2>
+                                    <p class="text-pup-maroon font-bold flex items-center gap-2">
+                                        <i data-lucide="graduation-cap" class="w-4 h-4"></i> ${state.role.title} Portal
+                                    </p>
+                                </div>
+                                <button onclick="showEditProfile()" class="flex items-center gap-2 bg-pup-card border border-pup-border px-6 py-2.5 rounded-xl font-bold text-sm hover:border-pup-maroon transition active:scale-95">
+                                    <i data-lucide="edit-3" class="w-4 h-4"></i> Edit Profile
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                                <div class="space-y-6">
+                                    <div class="p-4 rounded-2xl bg-gray-50 border border-gray-100">
+                                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Full Name</label>
+                                        <p class="text-lg font-bold text-gray-800">${state.userName}</p>
+                                    </div>
+                                    <div class="p-4 rounded-2xl bg-gray-50 border border-gray-100">
+                                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Account ID</label>
+                                        <p class="text-lg font-bold text-gray-800">${state.idNumber}</p>
+                                    </div>
+                                    <div class="p-4 rounded-2xl bg-gray-50 border border-gray-100">
+                                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Webmail</label>
+                                        <p class="text-lg font-bold text-gray-800 truncate">${state.userEmail}</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-4">
+                                    <div class="bg-pup-card border border-pup-border rounded-2xl p-6">
+                                        <h4 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                                            <i data-lucide="shield" class="w-4 h-4 text-pup-gold"></i> Security & Privacy
+                                        </h4>
+                                        <button onclick="showChangePassword()" class="w-full text-left py-3 px-4 rounded-xl hover:bg-white transition flex justify-between items-center group">
+                                            <span class="text-sm font-bold text-gray-700">Change Password</span>
+                                            <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400 group-hover:translate-x-1 transition-transform"></i>
+                                        </button>
+                                        <button onclick="showLoginHistory()" class="w-full text-left py-3 px-4 rounded-xl hover:bg-white transition flex justify-between items-center group">
+                                            <span class="text-sm font-bold text-gray-700">Login History</span>
+                                            <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400 group-hover:translate-x-1 transition-transform"></i>
+                                        </button>
+                                        <div class="pt-4 mt-4 border-t border-gray-100">
+                                            <button onclick="showDeleteDataConfirmation()" class="w-full text-left py-3 px-4 rounded-xl hover:bg-red-50 transition flex justify-between items-center group">
+                                                <span class="text-sm font-bold text-red-600">Delete My Data</span>
+                                                <i data-lucide="trash-2" class="w-4 h-4 text-red-400 group-hover:text-red-600 transition-colors"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProgramOptions() {
+            const prog = state.selectedProgram;
+            return `
+                <div class="w-full max-w-4xl fade-in mx-auto">
+                    <button onclick="selectProgram(null)" class="mb-8 flex items-center text-xs font-black text-pup-maroon hover:text-pup-dark transition bg-white/80 px-5 py-2.5 rounded-full border border-pup-border shadow-sm group">
+                        <i data-lucide="chevron-left" class="w-4 h-4 mr-1 group-hover:-translate-x-1 transition-transform"></i> BACK TO PROGRAMS
+                    </button>
+                    <div class="bg-white rounded-[2.5rem] p-8 md:p-12 shadow-2xl border border-pup-border relative overflow-hidden">
+                        <div class="relative z-10 mb-12">
+                            <span class="bg-pup-maroon text-white px-4 py-1 rounded-full text-[10px] font-black tracking-widest uppercase mb-4 inline-block">Study Path</span>
+                            <h2 class="text-3xl md:text-4xl font-black text-gray-900 font-serif mb-2">${prog.id}</h2>
+                            <p class="text-lg text-pup-maroon font-medium">${prog.name}</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
+                            <div class="action-card bg-pup-card border-2 border-pup-border rounded-3xl p-8 cursor-pointer flex flex-col items-center text-center group" onclick="showToast('Loading Modules for ${prog.id}...')">
+                                <div class="w-24 h-24 bg-white rounded-2xl flex items-center justify-center mb-6 shadow-sm border border-pup-border group-hover:scale-110 transition-transform">
+                                    <i data-lucide="book-open" class="w-12 h-12 text-pup-maroon"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 mb-3 font-serif">Review Modules</h3>
+                                <p class="text-sm text-gray-500 mb-8 leading-relaxed">Access comprehensive study materials for ${prog.id}.</p>
+                                <button class="mt-auto w-full py-3 bg-pup-maroon text-white rounded-xl font-bold flex items-center justify-center gap-2 group-hover:bg-pup-dark transition">Start Learning <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+                            </div>
+                            <div class="action-card bg-pup-card border-2 border-pup-border rounded-3xl p-8 cursor-pointer flex flex-col items-center text-center group" onclick="showToast('Initializing Practice Test...')">
+                                <div class="w-24 h-24 bg-white rounded-2xl flex items-center justify-center mb-6 shadow-sm border border-pup-border group-hover:scale-110 transition-transform">
+                                    <i data-lucide="clipboard-check" class="w-12 h-12 text-pup-gold"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 mb-3 font-serif">Take Quick Test</h3>
+                                <p class="text-sm text-gray-500 mb-8 leading-relaxed">Challenge your knowledge with adaptive practice questions.</p>
+                                <button class="mt-auto w-full py-3 bg-pup-gold text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-[#b08842] transition">Begin Assessment <i data-lucide="zap" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDashboard() {
+            if (state.selectedProgram) return renderProgramOptions();
+            const isStudent = state.role.title === 'Student';
+            return `
+                <div class="w-full max-w-6xl fade-in mx-auto">
+                    <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-pup-border p-6 md:p-12">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12 border-b border-pup-border pb-8">
+                            <div>
+                                <h2 class="text-3xl font-black text-gray-900 font-serif">Hello, ${state.userName.split(' ')[0]}!</h2>
+                                <p class="text-gray-500 font-medium tracking-tight">Accessing ${state.role.title} Portal at PUP Bataan.</p>
+                            </div>
+                        </div>
+                        ${isStudent ? `
+                            <div class="mb-6">
+                                <div class="flex items-center gap-3 mb-8">
+                                    <div class="h-8 w-2 bg-pup-gold rounded-full"></div>
+                                    <h3 class="text-xl font-black text-pup-maroon uppercase tracking-widest font-serif">Choose Your Specialization</h3>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                                    ${studentPrograms.map(prog => `
+                                        <div onclick='selectProgram(${JSON.stringify(prog)})' class="program-card bg-pup-card p-6 rounded-2xl cursor-pointer flex flex-col items-center justify-center text-center shadow-sm hover:shadow-md group">
+                                            <div class="w-12 h-12 rounded-full bg-pup-lightgold flex items-center justify-center mb-4 group-hover:bg-pup-gold transition">
+                                                <span class="text-pup-maroon font-black text-xs">${prog.id}</span>
+                                            </div>
+                                            <h4 class="font-bold text-sm text-gray-900 mb-1 leading-tight">${prog.id}</h4>
+                                            <p class="text-[10px] text-gray-400 font-bold uppercase tracking-tighter">${prog.name}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="text-center py-20">
+                                <i data-lucide="settings" class="w-16 h-16 text-pup-gold mx-auto mb-4 animate-spin-slow"></i>
+                                <h3 class="text-2xl font-bold text-gray-800">Workspace Initializing...</h3>
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function render() {
+            const root = document.getElementById('app-root');
+            root.innerHTML = '';
+            if (state.view === 'home') root.innerHTML = renderHome();
+            else if (state.view === 'login') root.innerHTML = renderLogin();
+            else if (state.view === 'dashboard') root.innerHTML = renderDashboard();
+            else if (state.view === 'profile') root.innerHTML = renderProfile();
+            refreshIcons();
+        }
+
+        document.addEventListener('DOMContentLoaded', render);
+    </script>
+</body>
+</html>
