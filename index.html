@@ -31,6 +31,16 @@
         }
     </script>
     <style>
+        .password-toggle-btn {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af; /* gray-400 */
+    transition: color 0.2s;
+}
+.password-toggle-btn:hover { color: #631518; }
+
         body { 
             background-color: #fdfbf6; 
             background-image: 
@@ -428,30 +438,77 @@
         }
 
         function showChangePassword() {
-            openModal(`
-                <h4 class="text-xl font-black text-gray-900 font-serif mb-2">Update Password</h4>
-                <p class="text-xs text-gray-500 mb-6">Secure your account with a strong passphrase.</p>
-                <div id="password-error" class="hidden mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-xs font-bold fade-in"></div>
-                <form onsubmit="savePassword(event)" class="space-y-4">
-                    <div>
-                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Current Password</label>
-                        <input name="currentPassword" type="password" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition">
-                    </div>
-                    <div>
-                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">New Password</label>
-                        <input name="newPassword" type="password" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition">
-                    </div>
-                    <div>
-                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Type Again New Password</label>
-                        <input name="confirmNewPassword" type="password" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition">
-                    </div>
-                    <div class="flex gap-4 pt-4">
-                        <button type="button" onclick="closeModal()" class="flex-1 py-3 font-bold text-gray-400">Cancel</button>
-                        <button type="submit" class="flex-1 py-3 bg-pup-gold text-white font-bold rounded-xl shadow-lg">Update Securely</button>
-                    </div>
-                </form>
-            `);
-        }
+    openModal(`
+        <h4 class="text-xl font-black text-gray-900 font-serif mb-2">Update Password</h4>
+        <p class="text-xs text-gray-500 mb-6">Secure your account with a strong passphrase.</p>
+        
+        <div id="password-error" class="hidden mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-xs font-bold fade-in"></div>
+        
+        <form onsubmit="savePassword(event)" class="space-y-4">
+
+            <!-- CURRENT PASSWORD -->
+            <div>
+                <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">
+                    Current Password
+                </label>
+
+                <div class="relative">
+                    <input name="currentPassword" type="password" required
+                        class="w-full px-4 py-3 pr-12 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition">
+
+                    <button type="button" onclick="togglePassword(this)"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-pup-maroon transition">
+                        <i data-lucide="eye" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- NEW PASSWORD -->
+            <div>
+                <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">
+                    New Password
+                </label>
+
+                <div class="relative">
+                    <input name="newPassword" type="password" required
+                        class="w-full px-4 py-3 pr-12 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition">
+
+                    <button type="button" onclick="togglePassword(this)"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-pup-maroon transition">
+                        <i data-lucide="eye" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- CONFIRM PASSWORD -->
+            <div>
+                <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">
+                    Type Again New Password
+                </label>
+
+                <div class="relative">
+                    <input name="confirmNewPassword" type="password" required
+                        class="w-full px-4 py-3 pr-12 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition">
+
+                    <button type="button" onclick="togglePassword(this)"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-pup-maroon transition">
+                        <i data-lucide="eye" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex gap-4 pt-4">
+                <button type="button" onclick="closeModal()" class="flex-1 py-3 font-bold text-gray-400">
+                    Cancel
+                </button>
+                <button type="submit" class="flex-1 py-3 bg-pup-gold text-white font-bold rounded-xl shadow-lg">
+                    Update Securely
+                </button>
+            </div>
+
+        </form>
+    `);
+}
 
         function savePassword(e) {
             e.preventDefault();
@@ -567,71 +624,113 @@
             `;
         }
 
-        function renderLogin() {
-            const role = state.role;
-            const isSignUp = state.isSignUp;
-            const error = state.loginError;
-            
-            return `
-                <div class="w-full max-w-md slide-up mx-auto">
-                    <button onclick="navigate('home')" class="mb-6 flex items-center text-xs font-black text-pup-maroon hover:text-pup-dark transition bg-white/60 hover:bg-white backdrop-blur-md px-5 py-2.5 rounded-full border border-pup-border/50 shadow-sm group">
-                        <i data-lucide="arrow-left" class="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform"></i> RETURN TO MAIN PAGE
-                    </button>
-                    <h2 class="text-3xl font-black text-gray-900 font-serif mb-6 text-center">${isSignUp ? 'Student Sign Up' : role.title + ' Portal'}</h2>
-                    <div class="bg-white/90 backdrop-blur-2xl border-2 border-pup-border rounded-2xl shadow-2xl overflow-hidden mb-8 ${error ? 'shake border-red-200' : ''}">
-                        <div class="${error ? 'bg-red-600' : 'bg-pup-maroon'} p-4 text-center">
-                            <h3 class="font-bold text-white tracking-[0.2em] text-[10px] uppercase font-serif">${isSignUp ? 'Create your Iskolar Account' : 'Identity Verification Required'}</h3>
-                        </div>
-                        <div class="p-8">
-                            <div class="flex justify-center mb-8">
-                                <div class="w-20 h-20 ${role.bg} rounded-full border-2 border-pup-lightgold flex items-center justify-center shadow-inner ring-4 ring-white">
-                                    <i data-lucide="${role.icon}" class="w-10 h-10 ${role.color}"></i>
-                                </div>
-                            </div>
-                            <form onsubmit="handleAuth(event)" class="space-y-4">
-                                ${isSignUp ? `
-                                    <div>
-                                        <label class="block text-[10px] font-black text-gray-400 mb-1 ml-1 uppercase tracking-widest">Full Name</label>
-                                        <input name="fullName" type="text" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition font-medium text-gray-800 bg-gray-50/50" placeholder="Juan Dela Cruz">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[10px] font-black text-gray-400 mb-1 ml-1 uppercase tracking-widest">PUP Webmail</label>
-                                        <input name="email" type="email" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition font-medium text-gray-800 bg-gray-50/50" placeholder="jdelacruz@webmail.pup.edu.ph">
-                                    </div>
-                                ` : ''}
-                                <div>
-                                    <label class="block text-[10px] font-black text-gray-400 mb-1 ml-1 uppercase tracking-widest">${role.idLabel}</label>
-                                    <div class="relative">
-                                        <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
-                                        <input name="idNumber" type="text" required class="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition font-medium text-gray-800 bg-gray-50/50" placeholder="2024-XXXXX-MN-0">
-                                    </div>
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-black text-gray-400 mb-1 ml-1 uppercase tracking-widest">Security Password</label>
-                                    <div class="relative">
-                                        <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
-                                        <input name="password" type="password" required class="w-full pl-11 pr-12 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition font-medium text-gray-800 bg-gray-50/50" placeholder="••••••••">
-                                    </div>
-                                </div>
-                                <button type="submit" class="w-full bg-pup-maroon hover:bg-pup-dark text-white font-bold py-4 rounded-xl shadow-lg transition-all active:scale-[0.98] mt-6 flex items-center justify-center gap-2">
-                                    ${isSignUp ? 'Create & Log In' : 'Authenticate Session'} <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                                </button>
-                            </form>
-                            <div class="mt-8 text-center space-y-4 pt-6 border-t border-gray-100">
-                                ${role.title === 'Student' ? `
-                                    <div class="text-xs font-medium text-gray-500">
-                                        ${isSignUp ? 'Already registered?' : 'Don\'t have an account yet?'} 
-                                        <button onclick="toggleSignUp()" class="text-pup-maroon font-black hover:underline ml-1">
-                                            ${isSignUp ? 'Login Here' : 'Sign Up Now'}
-                                        </button>
-                                    </div>
-                                ` : ''}
-                            </div>
+        function renderLogin() { 
+    const role = state.role;
+    const isSignUp = state.isSignUp;
+    const error = state.loginError;
+    
+    return `
+        <div class="w-full max-w-md slide-up mx-auto">
+            <button onclick="navigate('home')" class="mb-6 flex items-center text-xs font-black text-pup-maroon hover:text-pup-dark transition bg-white/60 hover:bg-white backdrop-blur-md px-5 py-2.5 rounded-full border border-pup-border/50 shadow-sm group">
+                <i data-lucide="arrow-left" class="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform"></i> RETURN TO MAIN PAGE
+            </button>
+
+            <h2 class="text-3xl font-black text-gray-900 font-serif mb-6 text-center">
+                ${isSignUp ? 'Student Sign Up' : role.title + ' Portal'}
+            </h2>
+
+            <div class="bg-white/90 backdrop-blur-2xl border-2 border-pup-border rounded-2xl shadow-2xl overflow-hidden mb-8 ${error ? 'shake border-red-200' : ''}">
+                
+                <div class="${error ? 'bg-red-600' : 'bg-pup-maroon'} p-4 text-center">
+                    <h3 class="font-bold text-white tracking-[0.2em] text-[10px] uppercase font-serif">
+                        ${isSignUp ? 'Create your Iskolar Account' : 'Identity Verification Required'}
+                    </h3>
+                </div>
+
+                <div class="p-8">
+                    <div class="flex justify-center mb-8">
+                        <div class="w-20 h-20 ${role.bg} rounded-full border-2 border-pup-lightgold flex items-center justify-center shadow-inner ring-4 ring-white">
+                            <i data-lucide="${role.icon}" class="w-10 h-10 ${role.color}"></i>
                         </div>
                     </div>
+
+                    <form onsubmit="handleAuth(event)" class="space-y-4">
+
+                        ${isSignUp ? `
+                            <div>
+                                <label class="block text-[10px] font-black text-gray-400 mb-1 ml-1 uppercase tracking-widest">Full Name</label>
+                                <input name="fullName" type="text" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition font-medium text-gray-800 bg-gray-50/50" placeholder="Juan Dela Cruz">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-black text-gray-400 mb-1 ml-1 uppercase tracking-widest">PUP Webmail</label>
+                                <input name="email" type="email" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition font-medium text-gray-800 bg-gray-50/50" placeholder="jdelacruz@webmail.pup.edu.ph">
+                            </div>
+                        ` : ''}
+
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 mb-1 ml-1 uppercase tracking-widest">${role.idLabel}</label>
+                            <div class="relative">
+                                <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+                                <input name="idNumber" type="text" required class="w-full pl-11 pr-4 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition font-medium text-gray-800 bg-gray-50/50" placeholder="2024-XXXXX-MN-0">
+                            </div>
+                        </div>
+
+                        <!-- PASSWORD FIELD WITH SHOW/HIDE -->
+                        <div>
+    <label class="block text-[10px] font-black text-gray-400 mb-1 ml-1 uppercase tracking-widest">
+        Security Password
+    </label>
+    
+    <div class="relative">
+        <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+        
+        <input name="password" type="password" required
+            class="w-full pl-11 pr-12 py-3 rounded-xl border-2 border-gray-100 focus:border-pup-maroon focus:outline-none transition font-medium text-gray-800 bg-gray-50/50"
+            placeholder="••••••••">
+
+        <button type="button" onclick="togglePassword(this)" 
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-pup-maroon transition"
+            title="Show/Hide Password">
+            <i data-lucide="eye" class="w-5 h-5"></i>
+        </button>
+    </div>
+</div>
+
+                        <button type="submit" class="w-full bg-pup-maroon hover:bg-pup-dark text-white font-bold py-4 rounded-xl shadow-lg transition-all active:scale-[0.98] mt-6 flex items-center justify-center gap-2">
+                            ${isSignUp ? 'Create & Log In' : 'Authenticate Session'} 
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+
+                    <div class="mt-8 text-center space-y-4 pt-6 border-t border-gray-100">
+                        ${role.title === 'Student' ? `
+                            <div class="text-xs font-medium text-gray-500">
+                                ${isSignUp ? 'Already registered?' : 'Don\'t have an account yet?'} 
+                                <button onclick="toggleSignUp()" class="text-pup-maroon font-black hover:underline ml-1">
+                                    ${isSignUp ? 'Login Here' : 'Sign Up Now'}
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
                 </div>
-            `;
-        }
+            </div>
+        </div>
+    `;
+}
+function togglePassword(btn) {
+    const input = btn.parentElement.querySelector("input");
+    const icon = btn.querySelector("i");
+
+    if (input.type === "password") {
+        input.type = "text";
+        icon.setAttribute("data-lucide", "eye-off");
+    } else {
+        input.type = "password";
+        icon.setAttribute("data-lucide", "eye");
+    }
+
+    lucide.createIcons();
+}
 
         function renderProfile() {
             return `
